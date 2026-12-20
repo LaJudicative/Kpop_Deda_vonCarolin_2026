@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>K-Pop Hitster 🎤</title>
+<style>
+:root{--pink:#ff3fbf;--purple:#8d4dff;--cyan:#5be7ff;--dark:#100b20}
+*{box-sizing:border-box}body{margin:0;color:#fff;font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:radial-gradient(circle at 20% 0,#45206e 0,#170d2c 40%,#080611 100%);min-height:100vh}
+header{text-align:center;padding:24px 16px 10px}h1{font-size:clamp(2rem,7vw,3.3rem);margin:0;text-shadow:0 0 18px var(--pink)}.sub{color:#d9c9ff}
+main{max-width:760px;margin:auto;padding:16px}.panel{background:#1b1230dd;border:1px solid #a66aff66;border-radius:22px;padding:20px;margin:14px 0;box-shadow:0 0 25px #7d31ff22}
+button,.btn{border:0;border-radius:16px;padding:14px 18px;font-size:1rem;font-weight:700;color:white;background:linear-gradient(110deg,var(--pink),var(--purple));cursor:pointer;box-shadow:0 0 16px #ff3fbf44}
+button.secondary{background:#30214a;border:1px solid #ad8bff}.bigplay{font-size:1.35rem;width:100%;padding:20px;margin:14px 0}
+input,select{width:100%;padding:12px;border-radius:10px;border:1px solid #7954a6;background:#0f0920;color:#fff;margin:6px 0 12px}
+.hidden{display:none!important}.hint{color:#cdbbea;font-size:.92rem}.songtitle{font-size:1.6rem;font-weight:800}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.list{max-height:300px;overflow:auto}.songrow{display:flex;justify-content:space-between;align-items:center;padding:9px;border-bottom:1px solid #ffffff15;gap:10px}.songrow span{font-size:.9rem}.songrow button{padding:8px 10px;font-size:.8rem}
+#reader{width:100%;max-width:420px;margin:10px auto}a{color:var(--cyan)}footer{text-align:center;color:#aa96cc;padding:24px;font-size:.8rem}
+</style>
+</head>
+<body>
+<header><h1>🎤 K-POP HITSTER 🎶</h1><div class="sub">Hör rein • Rate den Song • Reveal the answer</div></header>
+<main>
+<section id="home" class="panel">
+<h2>✨ Song scannen</h2>
+<p>Scanne den QR-Code auf deiner Karte. Der Songtitel bleibt geheim!</p>
+<button id="scanBtn">📷 QR-Code scannen</button>
+<div id="reader"></div>
+<p class="hint">Kamerascannen funktioniert auf einer veröffentlichten HTTPS-Website. Alternativ kannst du eine Songnummer eingeben.</p>
+<label for="songId">Songnummer</label><input id="songId" type="number" min="1" placeholder="z. B. 12">
+<button id="openSong">Song öffnen</button>
+</section>
+<section id="player" class="panel hidden">
+<button class="secondary" id="back">← Zur Startseite</button>
+<h2>🎧 Dein Song</h2>
+<p class="hint">Titel und Künstler sind erst nach dem Raten sichtbar.</p>
+<div id="youtube"></div>
+<button class="bigplay" id="play">▶️ SONG 30 SEKUNDEN ABSPIELEN</button>
+<div id="timer" class="hint">Bereit zum Abspielen</div>
+<button class="secondary" id="reveal">💡 Lösung anzeigen</button>
+<div id="answer" class="hidden"><div class="songtitle" id="answerTitle"></div><div id="answerArtist"></div></div>
+<p class="hint">Wenn noch kein Video eingetragen ist, kannst du über den Admin-Bereich einen YouTube-Link hinzufügen.</p>
+</section>
+<section class="panel">
+<h2>🛠️ Songs & YouTube-Links einrichten</h2>
+<p class="hint">Diese Liste ist zum Vorbereiten der Spielkarten. Wähle einen Song und füge den Link zu einem offiziellen YouTube-Video ein. Änderungen werden in diesem Browser gespeichert. Für alle Spieler müssen die Links später in der Datei eingetragen werden, bevor du die Website veröffentlichst.</p>
+<label>Song auswählen</label><select id="adminSong"></select>
+<label>YouTube-Link zum offiziellen Video</label><input id="ytLink" type="url" placeholder="https://www.youtube.com/watch?v=...">
+<button id="saveLink">Link speichern</button>
+<div id="savedStatus" class="hint"></div>
+<details><summary>Songliste anzeigen</summary><div id="songlist" class="list"></div></details>
+</section>
+<section class="panel">
+<h2>🃏 QR-Karten erstellen</h2>
+<p class="hint">Ein QR-Code führt auf der veröffentlichten Website zur Songseite. Gib nach dem Veröffentlichen die Website-Adresse ein, um Codes zu erzeugen. Die Codes sind hier als Download-Bild speicherbar.</p>
+<label>Deine Website-Adresse</label><input id="siteUrl" type="url" placeholder="https://deine-seite.netlify.app">
+<label>Song auswählen</label><select id="qrSong"></select>
+<button id="makeQr">QR-Code anzeigen</button>
+<div id="qrOutput"></div>
+</section>
+</main><footer>Fan-Spiel für private Raterunden • Nutze offizielle YouTube-Videos und beachte Plattformregeln</footer>
+<script>
+const SONGS=[{"artist": "BTS", "title": "Normal"}, {"artist": "BTS", "title": "Dynamite"}, {"artist": "BTS", "title": "MIC Drop"}, {"artist": "BTS", "title": "Louder Than bombs"}, {"artist": "BTS", "title": "SWIM"}, {"artist": "BTS", "title": "Hooligan"}, {"artist": "BTS", "title": "Come Over"}, {"artist": "BTS", "title": "Butter"}, {"artist": "BTS", "title": "Run"}, {"artist": "BTS", "title": "Butterfly"}, {"artist": "Jin", "title": "Super Tuna"}, {"artist": "J-Hope", "title": "Killn’IT Girl"}, {"artist": "Cortis", "title": "Go"}, {"artist": "Cortis", "title": "Acai"}, {"artist": "Cortis", "title": "Redred"}, {"artist": "Enhypen", "title": "Bloody PARAdise"}, {"artist": "Enhypen", "title": "XO"}, {"artist": "Enhypen", "title": "Bite me"}, {"artist": "Enhypen", "title": "Sweet Venom"}, {"artist": "Enhypen", "title": "No Doubt"}, {"artist": "Enhypen", "title": "Knife"}, {"artist": "Boynextdoor", "title": "Animal"}, {"artist": "Boynextdoor", "title": "Earth,Wind & Fire"}, {"artist": "Boynextdoor", "title": "Hollywood Action"}, {"artist": "Boynextdoor", "title": "Nice Guy"}, {"artist": "EVAN", "title": "Ride or die"}, {"artist": "EVAN", "title": "Death of me"}, {"artist": "EVAN", "title": "Twilight"}, {"artist": "IVE", "title": "XOXZ"}, {"artist": "IVE", "title": "Bang Bang"}, {"artist": "ILLIT", "title": "jellyous"}, {"artist": "ILLIT", "title": "No Cute Anymore"}, {"artist": "Aespa", "title": "Rich Man"}, {"artist": "Aespa", "title": "Whiplash"}, {"artist": "Blackpink", "title": "Jump"}, {"artist": "Blackpink", "title": "Pink Venom"}, {"artist": "Blackpink", "title": "How you Like That"}, {"artist": "Blackpink", "title": "DDU-DU DDU-DU"}, {"artist": "P1harmony", "title": "Blow Up"}, {"artist": "P1harmony", "title": "Fall In Love Again"}, {"artist": "P1harmony", "title": "Killin’ It"}, {"artist": "P1harmony", "title": "Ex"}, {"artist": "TXT", "title": "Sugar Rush Ride"}, {"artist": "TXT", "title": "I’ll See You There Tomorrow"}, {"artist": "TXT", "title": "Love Language"}, {"artist": "TXT", "title": "Loser =Lover"}, {"artist": "Le Seerafin", "title": "Spaghetti"}, {"artist": "K Pop Demon Hunters", "title": "Golden"}, {"artist": "K Pop Demon Hunters", "title": "Soda Pop"}, {"artist": "K Pop Demon Hunters", "title": "Your Idol"}, {"artist": "K Pop Demon Hunters", "title": "How it down"}, {"artist": "PSY", "title": "Gangnam Style"}, {"artist": "TNX", "title": "Call me back"}, {"artist": "TNX", "title": "Die another Day"}, {"artist": "Seventeen", "title": "Home"}, {"artist": "Seventeen", "title": "Hot"}, {"artist": "Seventeen", "title": "Super"}, {"artist": "Seventeen", "title": "Very nice"}, {"artist": "Ateez", "title": "Adrenalin"}, {"artist": "Ateez", "title": "Choose"}, {"artist": "Ateez", "title": "In your Fantasy"}, {"artist": "Ateez", "title": "Lemon drop"}, {"artist": "Ateez", "title": "Bad"}, {"artist": "Ateez", "title": "No1"}, {"artist": "Ateez", "title": "Roar (Mingi)"}, {"artist": "Ateez", "title": "Creep (san)"}, {"artist": "Ateez", "title": "Slide to me (Yuhno)"}, {"artist": "Ateez", "title": "Skin (seongwa)"}, {"artist": "Ateez", "title": "Legacy (Yeosang)"}, {"artist": "Ateez", "title": "To be your light (jongho)"}, {"artist": "Ateez", "title": "Sagittarius (wooyong)"}, {"artist": "Ateez", "title": "Mamacita"}, {"artist": "Ateez", "title": "Crazy From"}, {"artist": "Ateez", "title": "ICE on my teeth"}, {"artist": "Ateez", "title": "Drip"}, {"artist": "Ateez", "title": "Thanxxx"}, {"artist": "Ateez", "title": "Pirat King"}, {"artist": "Ateez", "title": "Say my Name"}, {"artist": "Ateez", "title": "Work"}, {"artist": "Ateez", "title": "Guerilla"}, {"artist": "Ateez", "title": "Bouncy"}, {"artist": "Ateez", "title": "Turbulence"}, {"artist": "Ateez", "title": "Inception"}, {"artist": "Ateez", "title": "Up"}, {"artist": "Stray Kids", "title": "Do it"}, {"artist": "Stray Kids", "title": "Divine"}, {"artist": "Stray Kids", "title": "Ceremony"}, {"artist": "Stray Kids", "title": "Bleep"}, {"artist": "Stray Kids", "title": "Creed"}, {"artist": "Stray Kids", "title": "In my Head"}, {"artist": "Stray Kids", "title": "Half Time"}, {"artist": "Stray Kids", "title": "0801"}, {"artist": "Stray Kids", "title": "Chk chk boom"}, {"artist": "Stray Kids", "title": "JJam"}, {"artist": "Stray Kids", "title": "Stray Kids"}, {"artist": "Stray Kids", "title": "This & That"}, {"artist": "Stray Kids", "title": "Run IT"}, {"artist": "Stray Kids", "title": "After you"}, {"artist": "Stray Kids", "title": "Farming"}, {"artist": "Stray Kids", "title": "Walkin on water"}, {"artist": "Stray Kids", "title": "Railway (Bang Chan)"}, {"artist": "Stray Kids", "title": "Youth (Lee Know)"}, {"artist": "Stray Kids", "title": "So Good (Hyunjin)"}, {"artist": "Stray Kids", "title": "ULTRA (Changbin)"}, {"artist": "Stray Kids", "title": "Hold my Hand (Han)"}, {"artist": "Stray Kids", "title": "As we are (Seungmin)"}, {"artist": "Stray Kids", "title": "Hallucination (I.N)"}, {"artist": "Stray Kids", "title": "Unfair (Felix)"}, {"artist": "Stray Kids", "title": "Megaverse"}, {"artist": "Stray Kids", "title": "Lalalala"}, {"artist": "Stray Kids", "title": "Cover me"}, {"artist": "Stray Kids", "title": "Blind Spot"}, {"artist": "Stray Kids", "title": "S-class"}, {"artist": "Stray Kids", "title": "Case 143"}, {"artist": "Stray Kids", "title": "Venom"}, {"artist": "Stray Kids", "title": "Maniac"}, {"artist": "Stray Kids", "title": "Freeze"}, {"artist": "Stray Kids", "title": "Cheese"}, {"artist": "Stray Kids", "title": "Thunderous"}, {"artist": "Stray Kids", "title": "Domino"}, {"artist": "Stray Kids", "title": "God’s Menu"}, {"artist": "Stray Kids", "title": "Back Door"}, {"artist": "Stray Kids", "title": "Hellevator"}, {"artist": "Stray Kids", "title": "Astronaut"}, {"artist": "Stray Kids", "title": "Miroh"}, {"artist": "Stray Kids", "title": "Christmas Evel"}, {"artist": "Stray Kids", "title": "Burnin’ Tires (Changbin & I.N)"}, {"artist": "Stray Kids", "title": "Truman (Han & Felix)"}, {"artist": "Stray Kids", "title": "Escape (Bang Chan & Hyunjin)"}, {"artist": "Stray Kids", "title": "Cinema (Lee Know & Seungmin)"}, {"artist": "Jennie", "title": "Like jennie"}, {"artist": "Rose", "title": "APT"}, {"artist": "Katseye", "title": "Gnarly"}, {"artist": "Katseye", "title": "Animal"}, {"artist": "Katseye", "title": "Gabriela"}];
+let current=null,timer=null,yt=null,ytReady=false;
+const saved=JSON.parse(localStorage.getItem('kpopLinks')||'{}');
+const $=id=>document.getElementById(id);
+function fillSelect(id){SONGS.forEach((s,i)=>{let o=document.createElement('option');o.value=i+1;o.textContent=`${i+1}. ${s.artist} — ${s.title}`;$(id).appendChild(o)})}
+fillSelect('adminSong');fillSelect('qrSong');
+$('songlist').innerHTML=SONGS.map((s,i)=>`<div class="songrow"><span>${i+1}. ${s.artist} — ${s.title}</span><button onclick="openSong(${i+1})">Öffnen</button></div>`).join('');
+function openSong(id){current=SONGS[id-1];if(!current)return alert('Bitte eine gültige Songnummer eingeben.');$('home').classList.add('hidden');$('player').classList.remove('hidden');$('answer').classList.add('hidden');$('answerTitle').textContent=current.title;$('answerArtist').textContent=current.artist;loadVideo(saved[id]||'');}
+window.openSong=openSong;
+function loadVideo(url){$('youtube').innerHTML='';yt=null;ytReady=false;let videoId=(url.match(/[?&]v=([^&]+)/)||url.match(/youtu\.be\/([^?&]+)/)||url.match(/youtube\.com\/embed\/([^?&]+)/)||[])[1];if(!videoId){$('youtube').innerHTML='<p class="hint">Für diesen Song ist noch kein YouTube-Link hinterlegt. Bitte im Admin-Bereich eintragen.</p>';return;}
+$('youtube').innerHTML=`<div style="position:relative;padding-bottom:56.25%;height:0"><iframe id="ytframe" src="https://www.youtube.com/embed/${videoId}?enablejsapi=1&playsinline=1" style="position:absolute;width:100%;height:100%;left:0;top:0;border:0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>`;
+}
+$('play').onclick=()=>{if(!current)return;let url=saved[SONGS.indexOf(current)+1]||'';let id=(url.match(/[?&]v=([^&]+)/)||url.match(/youtu\.be\/([^?&]+)/)||url.match(/youtube\.com\/embed\/([^?&]+)/)||[])[1];if(!id){alert('Bitte zuerst einen YouTube-Link im Einrichtungsbereich speichern.');return;}let frame=document.getElementById('ytframe');if(!frame){loadVideo(url);frame=document.getElementById('ytframe');}frame.src=`https://www.youtube.com/embed/${id}?autoplay=1&start=0&playsinline=1`;let left=30;$('timer').textContent='30 Sekunden';clearInterval(timer);timer=setInterval(()=>{left--;$('timer').textContent=left+' Sekunden';if(left<=0){clearInterval(timer);frame.src=`https://www.youtube.com/embed/${id}?playsinline=1`;$('timer').textContent='Stopp – Zeit zum Raten!';}},1000);};
+$('reveal').onclick=()=>$('answer').classList.toggle('hidden');$('back').onclick=()=>{$('player').classList.add('hidden');$('home').classList.remove('hidden');clearInterval(timer);};
+$('openSong').onclick=()=>openSong(parseInt($('songId').value,10));
+$('saveLink').onclick=()=>{let id=$('adminSong').value,url=$('ytLink').value.trim();if(!url.includes('youtube.com')&&!url.includes('youtu.be'))return alert('Bitte einen gültigen YouTube-Link einfügen.');saved[id]=url;localStorage.setItem('kpopLinks',JSON.stringify(saved));$('savedStatus').textContent='Link gespeichert – nur auf diesem Gerät/Brower.';};
+$('makeQr').onclick=()=>{let site=$('siteUrl').value.trim(),id=$('qrSong').value;if(!site.startsWith('http'))return alert('Bitte erst deine veröffentlichte Website-Adresse eintragen.');let link=site.replace(/\/$/,'')+'/?song='+id;$('qrOutput').innerHTML=`<p><a href="${link}" target="_blank">${link}</a></p><img alt="QR-Code" style="width:220px;background:white;padding:8px" src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(link)}"><p class="hint">QR-Code wird von einem externen QR-Dienst erzeugt.</p>`;};
+const param=new URLSearchParams(location.search).get('song');if(param)openSong(parseInt(param,10));
+$('scanBtn').onclick=async()=>{if(!window.Html5Qrcode){alert('Scanner wird geladen. Bitte erneut tippen.');return;}try{let scanner=new Html5Qrcode('reader');await scanner.start({facingMode:'environment'},{fps:10,qrbox:{width:240,height:240}},decoded=>{scanner.stop();let u=new URL(decoded);let id=u.searchParams.get('song');if(id)openSong(parseInt(id,10));else location.href=decoded;},()=>{});}catch(e){alert('Kamera nicht verfügbar. Bitte Browser-Kamerazugriff erlauben oder Songnummer eingeben.');}};
+</script>
+<script src="https://unpkg.com/html5-qrcode"></script>
+</body></html>
